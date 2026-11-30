@@ -1,5 +1,4 @@
 #include "xc.h"
-// #include "FSM.h"
 #include "motor.h"
 #include "Line_following_base.h"
 #include "AnalogInitialization.h"
@@ -8,30 +7,15 @@
 #include "Definitions.h"
 #pragma config FNOSC = FRC //8 MHz oscillator
 #pragma config FWDTEN = OFF // Disable watchdog timer while testing
-//...otherwise, the robot resets every like 3 minutes and acts possessed
 #pragma config OSCIOFNC = OFF   // OSCO pin is RA3 (I/O), not CLKO - otherwise pin 8 is possessed
 
 
 volatile int stepsTaken = 0;
-//volatile int steps2Taken = 0;
-//volatile int timesUp = 0;
-
-//void __attribute__((interrupt, no_auto_psv)) _OC1Interrupt(void) {
-//    _OC1IF = 0; // Clear the interrupt flag
-//    stepsTaken++;
-//}
 
 void __attribute__((interrupt, no_auto_psv)) _OC3Interrupt(void) {
     _OC3IF = 0; // Clear the interrupt flag
     stepsTaken++;
 }
-
-// This timer is not yet fully initialized. Do so before using it.
-// Note that timers 2/3 are used for the stepper PWM.
-//void __attribute__((interrupt, no_auto_psv)) _T1Interrupt(void) {
-//    _T1IF = 0; // Clear the interrupt flag
-//    timesUp = 1;
-//}
 
 enum primary_state {line_follow, canyon_navigation, retrieve_sample, return_sample, satellite_comm, intersection, align_right, align_left};
 enum primary_state ps = line_follow;
@@ -231,14 +215,7 @@ int main(void) {
     // we want 200hz for full step 1 rev/s- 4000000/200 - ~19,999
     OC1R = OC1RS/2; //default 50% DC for half DC
     OC1CON1bits.OCM=  0b000; // Start PWM on pin 4. Set to 0 to stop PWM. 
-    
-    // _OC1IP = 4; // Select the Right Stepper interrupt priority
-    // _OC1IE = 1; // Enable the OC1 interrupt
-    // _OC1IF = 0; // Clear the interrupt flag
-    
-//    _T1IP = 4; // Timer 1 interrupt priority
-//    _T1IE = 1;
-//    _T1IF = 0;
+
     init_an();
     drive(full_speed, full_speed);
     while(1) {
