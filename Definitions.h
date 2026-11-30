@@ -19,6 +19,7 @@
 #define right_sharp_thresh 186 // 0.6V / 3.3V = 186 / 1024, 22 cm
 #define return_sharp_thresh 326 // 3.3 * (326 / 1024) = 1.05V, 12 cm
 #define ir_thresh 100 //place holder value
+#define sat_ir_thresh 100 //place holder value
 #define highest_sharp_thresh 807 // 2.6V / 3.3V = 807 / 1024, 4 cm
 
 
