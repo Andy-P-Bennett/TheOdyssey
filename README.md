@@ -50,7 +50,7 @@ stateDiagram-v2
 
 ### Line following (`Line_following_base.c`)
 
-Transitions depend only on the current left / center / right QRD readings (B = on the black line, W = off it), so every state goes to the state that matches the pattern. If no pattern matches, the robot stays in its current state.
+Transitions depend only on the current left / center / right QRD readings (B = on the black surface, W = detecting line), so every state goes to the state that matches the pattern. If no pattern matches, the robot stays in its current state.
 
 ```mermaid
 stateDiagram-v2
