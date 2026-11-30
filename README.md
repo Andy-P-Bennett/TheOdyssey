@@ -1,6 +1,5 @@
 
 # TheOdyssey
-Our robot follows the following FSM as it navigates the maze:
 
 ## Structure
 
