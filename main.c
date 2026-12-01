@@ -18,7 +18,7 @@ void __attribute__((interrupt, no_auto_psv)) _OC3Interrupt(void) {
 }
 
 enum primary_state {line_follow, canyon_navigation, retrieve_sample, return_sample, satellite_comm, intersection, align_right, align_left};
-enum primary_state ps = canyon_navigation;
+enum primary_state ps = line_follow;
 
 int time = 0; // set up timer this is just a place holder
 volatile int sample_recieved = 0; // use these as checks for returning to transmit
@@ -55,12 +55,6 @@ void fsm(void) {
                 stepsTaken = 0;
                 ps = intersection;
             }
-            // else if (sharp_right > right_sharp_thresh) { // wall or bin detected on right
-            //     if (sample_recieved && !canyon_navigated && !sample_deposited) {
-            //         drive(turn_speed, -turn_speed);
-            //         stepsTaken = 0;
-            //         ps = check_wall;
-            //     }
             else if (sharp_right >= return_sharp_thresh && !sample_deposited) { // sensed an object close enough to be the ball bins
                 ps = return_sample;
             }
@@ -117,17 +111,6 @@ void fsm(void) {
             }
             else {line_following_fsm();}
             break;
-
-        // case(check_wall):
-        //     if (stepsTaken >= steps_in_turn) {
-        //         if (sharp_front >= front_sharp_thresh) {ps = canyon_navigation;}
-        //         else {ps = return_sample;}
-        //         drive(-turn_speed, turn_speed); // return to facing forward
-        //         stepsTaken = 0;
-        //         while (stepsTaken < steps_in_turn) {} // I couldn't think of a better way to do this lol
-        //         drive(full_speed, full_speed);
-        //     }
-        //     break;
 
         // Adam 11/24
         case(intersection):
