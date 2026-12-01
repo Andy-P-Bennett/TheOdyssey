@@ -27,7 +27,7 @@ void satellite_comm (void){
         
     while (1) {
         int ir_top = ADC1BUF9; 
-        if (ir_top < ir_thresh) {
+        if (ir_top < sat_ir_thresh) {
             OC2R ++; // turn servo until it points at the antenna
             for(int i = 0; i <= 100; i++) {}
         }

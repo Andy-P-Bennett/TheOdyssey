@@ -69,7 +69,7 @@ void arcade_drive(float velocity, float turn_rate) {
 }
 
 enum {turn, align} cur = align; // turn: from perp to parallel to line, align: move so wheels are over line instead of the QRDs
-int alignmentSteps = 509.296 * stepsize; // 7" from qrd to wheel, 3.5" dia. wheel
+int alignmentSteps = 100 * stepsize; // 7" from qrd to wheel, 3.5" dia. wheel
 int return_to_line(enum return_direction dir, int stepsTaken) {//assume qrds are on line and needs to rotate 90 and end on line
     switch(cur) {
         case(align):

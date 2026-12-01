@@ -5,6 +5,7 @@
 
 #define TIME_THRESH 100 // I haven't done the calculations for this or set the timere up yet +++unique to this function+++
 #define steps_to_return 500 // I don't know what this should be, I wasn't able to measure it
+int sample_white;
 
 
 enum steps cur_step_col = stop_movement; // state of collection
