@@ -49,19 +49,20 @@ void fsm(void) {
         // Adam 11/24
         case(line_follow):
             // _LATB7 = 1;
-            if (ir_right < ir_thresh && !sample_recieved) { // identify if sample is ready to be recieved
-                ps = retrieve_sample;
-            }
-            else if (qrd_int <= line_qrd_thresh) { // identify if intersection
-                drive(full_speed, full_speed);
-                stepsTaken = 0;
-                ps = intersection;
-            }
-            else if (sharp_right >= return_sharp_thresh && !sample_deposited) { // sensed an object close enough to be the ball bins
-                ps = return_sample;
-            }
-            else if (BLACK(sharp_right) && (BLACK(qrd_right) && BLACK(qrd_left) && BLACK(qrd_center)) && !canyon_navigated) { // no more line, have not yet done canyon
+            // if (ir_right < ir_thresh && !sample_recieved) { // identify if sample is ready to be recieved
+            //     ps = retrieve_sample;
+            // }
+            // else if (qrd_int <= line_qrd_thresh) { // identify if intersection
+            //     drive(full_speed, full_speed);
+            //     stepsTaken = 0;
+            //     ps = intersection;
+            // }
+            // else if (sharp_right >= return_sharp_thresh && !sample_deposited) { // sensed an object close enough to be the ball bins
+            //     ps = return_sample;
+            // }
+            if (sharp_right >= return_sharp_thresh && (BLACK(qrd_right) && BLACK(qrd_left) && BLACK(qrd_center)) && !canyon_navigated) { // no more line, have not yet done canyon
                 ps = canyon_navigation;
+                _LATB7 = 1; // turn on laser to indicate canyon navigation
             }
             else {line_following_fsm();}
             break;
@@ -112,7 +113,7 @@ void fsm(void) {
                 // start pwm for locating satellite and checkin the top IR sensor
                 while (ir_top < sat_ir_thresh) {
                     //int ir_top = ADC1BUF9; (already defined above)
-                    OC2R ++; // turn servo until it points at the antenna
+                    OC1R ++; // turn servo until it points at the antenna
                     for(int i = 0; i <= 1000; i++) {}
                     }
                 _LATB7 = 1;//turn on laser
@@ -225,6 +226,7 @@ int main(void) {
     drive(full_speed, full_speed);
     while(1) {
         fsm();
+        // line_following_fsm();
     }
 }
 
