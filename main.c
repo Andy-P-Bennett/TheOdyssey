@@ -108,15 +108,13 @@ void fsm(void) {
             if (sharp_front >= highest_sharp_thresh) {
                 drive(0, 0);
                 // start pwm for locating satellite and checkin the top IR sensor
-                while (1) {
+                while (ir_top < sat_ir_thresh) {
                     //int ir_top = ADC1BUF9; (already defined above)
-                    if (ir_top < sat_ir_thresh) {
-                        OC2R ++; // turn servo until it points at the antenna
-                        for(int i = 0; i <= 100; i++) {}
+                    OC2R ++; // turn servo until it points at the antenna
+                    for(int i = 0; i <= 1000; i++) {}
                     }
-                    _LATB7 = 1;//turn on laser
+                _LATB7 = 1;//turn on laser
                 }
-            }
             else {line_following_fsm();}
             break;
 
@@ -212,7 +210,7 @@ int main(void) {
     //set up PWM for servo
     OC2CON1 = 0;
     OC2CON2 = 0;
-    
+
     OC2CON1bits.OCTSEL = 0b111;
     OC2CON2bits.SYNCSEL = 0b11111;
     OC2CON2bits.OCTRIG = 0;
