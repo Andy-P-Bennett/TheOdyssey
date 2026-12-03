@@ -209,6 +209,21 @@ int main(void) {
     OC1R = OC1RS/2; //default 50% DC for half DC
     OC1CON1bits.OCM=  0b000; // Start PWM on pin 4. Set to 0 to stop PWM. 
 
+    //set up PWM for servo
+    OC2CON1 = 0;
+    OC2CON2 = 0;
+    
+    OC2CON1bits.OCTSEL = 0b111;
+    OC2CON2bits.SYNCSEL = 0b11111;
+    OC2CON2bits.OCTRIG = 0;
+    OC2RS = 20000;
+    OC2R = 500;
+    
+    OC2CON1bits.OCM = 0b110; // Start PWM on pin 14. Set to zero to disable.
+
+
+
+
     init_an();
     drive(full_speed, full_speed);
     while(1) {
