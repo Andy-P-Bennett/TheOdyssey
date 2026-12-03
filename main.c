@@ -58,7 +58,7 @@ void fsm(void) {
             else if (sharp_right >= return_sharp_thresh && !sample_deposited) { // sensed an object close enough to be the ball bins
                 ps = return_sample;
             }
-            else if (sharp_right >= right_sharp_thresh && (!qrd_right && !qrd_left && !qrd_center) && !canyon_navigated) { // sensed an object close enough to be the canyon wall and no more line
+            else if (BLACK(sharp_right) && (BLACK(qrd_right) && BLACK(qrd_left) && BLACK(qrd_center)) && !canyon_navigated) { // no more line, have not yet done canyon
                 ps = canyon_navigation;
             }
             else {line_following_fsm();}
