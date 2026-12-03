@@ -25,7 +25,7 @@ void drive(float speed_left, float speed_right) {
 
     // Disable motors synchronously
     OC3CON1bits.OCM=  0b000;
-    OC1CON1bits.OCM=  0b000;
+    OC2CON1bits.OCM=  0b000;
     // constrain speed values to be within the min/max range
     if (fabsf(speed_left) < MIN_SPEED) {speed_left = 0;}
     else if (speed_left > MAX_SPEED) {speed_left = MAX_SPEED;}
@@ -45,12 +45,12 @@ void drive(float speed_left, float speed_right) {
     if (speed_right < 0) {_LATB8 = 1;} else {_LATB8 = 0;}
     period2 = TIMER_HZ / (STEPS_PER_REV * fabsf(speed_right));
     if (period2 > 65535.0f) {period2 = 65535.0f;};
-    OC1RS = (unsigned int) (period2);
-    OC1R = OC1RS/2;
+    OC2RS = (unsigned int) (period2);
+    OC2R = OC2RS/2;
 
     // ensure motors start at the same time
     if (speed_left) {OC3CON1bits.OCM = 0b110;} else {OC3CON1bits.OCM = 0b000;};
-    if (speed_right) {OC1CON1bits.OCM = 0b110;} else {OC1CON1bits.OCM = 0b000;};
+    if (speed_right) {OC2CON1bits.OCM = 0b110;} else {OC2CON1bits.OCM = 0b000;};
 };
 
 // void drive_ramp()
