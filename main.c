@@ -9,6 +9,8 @@
 #pragma config FWDTEN = OFF // Disable watchdog timer while testing
 #pragma config OSCIOFNC = OFF   // OSCO pin is RA3 (I/O), not CLKO - otherwise pin 8 is possessed
 
+#define BLACK(x) ((x) > line_qrd_thresh)
+#define WHITE(x) ((x) < line_qrd_thresh)
 
 volatile int stepsTaken = 0;
 
@@ -43,10 +45,10 @@ void fsm(void) {
     int al; // align left
 
     switch(ps) {
-        _LATB7 = 0;
+        // _LATB7 = 0;
         // Adam 11/24
         case(line_follow):
-            _LATB7 = 1;
+            // _LATB7 = 1;
             if (ir_right < ir_thresh && !sample_recieved) { // identify if sample is ready to be recieved
                 ps = retrieve_sample;
             }
