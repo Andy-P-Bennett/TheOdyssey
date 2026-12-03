@@ -34,7 +34,7 @@ void fsm(void) {
     int qrd_int = ADC1BUF12; // pin 15
     // int qrd_sample = ADC1BUF11; // pin 16
     int ir_right = ADC1BUF10; // pin 17
-    // int ir_top = ADC1BUF9; // pin 18
+    int ir_top = ADC1BUF9; // pin 18
 
     int cs; // collect sample
     int rs; // return sample
@@ -108,6 +108,14 @@ void fsm(void) {
             if (sharp_front >= highest_sharp_thresh) {
                 drive(0, 0);
                 // start pwm for locating satellite and checkin the top IR sensor
+                while (1) {
+                    //int ir_top = ADC1BUF9; (already defined above)
+                    if (ir_top < sat_ir_thresh) {
+                        OC2R ++; // turn servo until it points at the antenna
+                        for(int i = 0; i <= 100; i++) {}
+                    }
+                    _LATB7 = 1;//turn on laser
+                }
             }
             else {line_following_fsm();}
             break;
