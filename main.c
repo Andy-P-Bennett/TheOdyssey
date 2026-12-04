@@ -49,20 +49,23 @@ void fsm(void) {
         // Adam 11/24
         case(line_follow):
             // _LATB7 = 1;
-            // if (ir_right < ir_thresh && !sample_recieved) { // identify if sample is ready to be recieved
-            //     ps = retrieve_sample;
-            // }
-            // else if (qrd_int <= line_qrd_thresh) { // identify if intersection
-            //     drive(full_speed, full_speed);
-            //     stepsTaken = 0;
-            //     ps = intersection;
-            // }
-            // else if (sharp_right >= return_sharp_thresh && !sample_deposited) { // sensed an object close enough to be the ball bins
-            //     ps = return_sample;
-            // }
+            if (ir_right < ir_thresh && !sample_recieved) { // identify if sample is ready to be recieved
+                // _LATB7 = 1; // turn on laser to indicate retrieve sample
+                ps = retrieve_sample;
+            }
+            else if (qrd_int <= line_qrd_thresh) { // identify if intersection
+                drive(full_speed, full_speed);
+                stepsTaken = 0;
+                // _LATB7 = 1; // turn on laser to indicate intersection
+                ps = intersection;
+            }
+            else if (sharp_right >= return_sharp_thresh && sample_recieved && !sample_deposited) { // sensed an object close enough to be the ball bins
+                ps = return_sample;
+                // _LATB7 = 1; // turn on laser to indicate return sample
+            }
             if (sharp_right >= return_sharp_thresh && (BLACK(qrd_right) && BLACK(qrd_left) && BLACK(qrd_center)) && !canyon_navigated) { // no more line, have not yet done canyon
                 ps = canyon_navigation;
-                _LATB7 = 1; // turn on laser to indicate canyon navigation
+                // _LATB7 = 1; // turn on laser to indicate canyon navigation
             }
             else {line_following_fsm();}
             break;
@@ -70,7 +73,6 @@ void fsm(void) {
         // Adam 11/24
         case (canyon_navigation): // switch to line following if any track qrd senses the white line, voltage goes low
             if (qrd_left <= line_qrd_thresh || qrd_right <= line_qrd_thresh || qrd_center <= line_qrd_thresh || qrd_int <= line_qrd_thresh) {
-                // will need to drive some distanceto center over line --consider adding a function to do this as it has to be done at least twice
                 if (sharp_right < right_sharp_thresh) {ps = align_left;} // turn left if wall on right
                 else {ps = align_right;} // turn right if no wall on right
                 stepsTaken = 0;
@@ -223,6 +225,9 @@ int main(void) {
     OC1CON1bits.OCM = 0b110; // Start PWM on pin 14. Set to zero to disable.
 
     init_an();
+    // wait using while loop to let circuit settle - init voltage spikes may impact sensor readings
+    volatile uint32_t wait_timer = 0;
+    while(wait_timer < 200000UL) {wait_timer++;}
     drive(full_speed, full_speed);
     while(1) {
         fsm();

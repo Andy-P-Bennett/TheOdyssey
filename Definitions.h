@@ -1,8 +1,8 @@
 #define stepsize 4 // 1/4 step
 
 //motor values
-#define steps_in_turn 480 // this is for a pivot turn
-#define steps_in_curve  480 // this is for a wide turn
+#define steps_in_turn 450 // this is for a pivot turn
+#define steps_in_curve  450 // this is for a wide turn
 #define turn_speed 0.8
 #define full_speed 1.0
 
