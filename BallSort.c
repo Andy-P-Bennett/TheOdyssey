@@ -4,7 +4,7 @@
 #include "Definitions.h"
 
 #define TIME_THRESH 100 // I haven't done the calculations for this or set the timere up yet +++unique to this function+++
-#define steps_to_return 500 // I don't know what this should be, I wasn't able to measure it
+#define steps_to_return 480 // I don't know what this should be, I wasn't able to measure it
 int sample_white;
 volatile uint32_t wait_timer = 0;
 
@@ -34,7 +34,7 @@ int CollectSample(int steps_taken, int time) {
             return 0;
 
         case (drive_to_objective):
-            if (steps_taken >= 900) { // check sharp sensor to determine distance to drop
+            if (steps_taken >= 940) { // check sharp sensor to determine distance to drop
                 drive(0, 0);
                 cur_step_col = wait;
                 return 1; // reset timer
@@ -75,7 +75,7 @@ int ReturnSample(int steps_taken) {
             return 0;
 
         case(center_robot):
-            if (steps_taken >= steps_in_turn) {
+            if (steps_taken >= 160) {
                 cur_step_ret = stop_movement; // change to state of turning
                 return 1; // reset step counting
             }
@@ -91,7 +91,7 @@ int ReturnSample(int steps_taken) {
         
         case (turn_to_objective):
             if (steps_taken >= steps_in_turn) {
-                drive(full_speed, full_speed); // move straight to drop sample
+                drive(-full_speed, -full_speed); // move straight to drop sample
                 cur_step_ret = drive_to_objective; // change to state of forward motion
                 return 1; // reset step counting
             }
@@ -99,15 +99,16 @@ int ReturnSample(int steps_taken) {
 
         case (drive_to_objective):
             if (steps_taken >= steps_to_return) {
-                drive(0, 0);
+                drive(full_speed, full_speed);
                 cur_step_ret = drive_to_line;
                 return 1; // reset timer
             }
             return 0;
         
         case (drive_to_line):
-            if (ADC1BUF13 >= line_qrd_thresh) {
-                drive(full_speed, full_speed); // turn left, this could be adjusted so the robot roughly rotates about the center qrd
+            if (ADC1BUF13 <= line_qrd_thresh) {
+                drive(0,0);
+                // drive(full_speed, full_speed); // turn left, this could be adjusted so the robot roughly rotates about the center qrd
                 cur_step_ret = reorientate;
                 return 1;
             }
