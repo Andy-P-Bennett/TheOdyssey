@@ -99,7 +99,9 @@ int ReturnSample(int steps_taken) {
 
         case (drive_to_objective):
             if (steps_taken >= steps_to_return) {
-                drive(full_speed, full_speed);
+                if (sample_white) {drive(full_speed, 0);} // right turn
+                else {drive(0, full_speed);} // left turn
+                // drive(full_speed, full_speed);
                 cur_step_ret = drive_to_line;
                 return 1; // reset timer
             }
@@ -110,7 +112,8 @@ int ReturnSample(int steps_taken) {
                 drive(0,0);
                 // drive(full_speed, full_speed); // turn left, this could be adjusted so the robot roughly rotates about the center qrd
                 cur_step_ret = reorientate;
-                return 1;
+                // return 1;
+                return 2; // go back to line following
             }
             return 0;
         
