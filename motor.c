@@ -74,8 +74,8 @@ int return_to_line(enum return_direction dir, int stepsTaken) {//assume qrds are
     switch(cur) {
         case(align):
             if (stepsTaken >= alignmentSteps){
-                if (dir == right_align){drive(-turn_speed, turn_speed);}
-                else {drive(turn_speed, -turn_speed);}
+                if (dir == right_align){drive(turn_speed, -turn_speed);}
+                else {drive(-turn_speed, turn_speed);}
                 cur = turn;
                 return 1;
             }
@@ -92,7 +92,7 @@ int return_to_line(enum return_direction dir, int stepsTaken) {//assume qrds are
                 return 2;
             }
             return 0;
-    }
+    } 
 }
 
 // you can delete this line
