@@ -83,7 +83,8 @@ int return_to_line(enum return_direction dir, int stepsTaken) {//assume qrds are
         
         case(turn):
             _LATB7 = 1; // turn on laser to indicate alignment
-            if (stepsTaken >= steps_in_turn) {
+            // if (stepsTaken >= steps_in_turn) {
+            if (ADC1BUF13 <= line_qrd_thresh) { // if the center qrd sees the line, we are done
                 cur = align;
                 _LATB7 = 0; // turn off laser to indicate alignment completion
                 drive(0,0);

@@ -74,7 +74,7 @@ void fsm(void) {
         // Adam 11/24
         case (canyon_navigation): // switch to line following if any track qrd senses the white line, voltage goes low
             if (qrd_left <= line_qrd_thresh || qrd_right <= line_qrd_thresh || qrd_center <= line_qrd_thresh || qrd_int <= line_qrd_thresh) {
-                if (sharp_right < right_sharp_thresh) {ps = align_left;} // turn left if wall on right
+                if (sharp_right >= right_sharp_thresh) {ps = align_left;} // turn left if wall on right
                 else {ps = align_right;} // turn right if no wall on right
                 stepsTaken = 0;
                 drive(full_speed, full_speed);
