@@ -130,7 +130,8 @@ void fsm(void) {
                 stepsTaken = 0;
             }
             else if (inter == 2) {
-                if (stepsTaken >= steps_in_curve) {
+                // if (stepsTaken >= steps_in_curve) {
+                if (1) {
                     if (sample_recieved && sample_deposited && canyon_navigated) { // this is the statement to check if the course is complete
                         ps = satellite_comm;
                     }

@@ -1,15 +1,15 @@
 #define stepsize 4 // 1/4 step
 
 //motor values
-#define steps_in_turn 450 // this is for a pivot turn
-#define steps_in_curve  450 // this is for a wide turn
-#define turn_speed 0.8
-#define full_speed 1.0
+#define steps_in_turn 440 // this is for a pivot turn
+#define steps_in_curve  440 // this is for a wide turn
+#define turn_speed 1.2
+#define full_speed 1.5
 
 // line following speeds (values from the working milestone, kept separate from turn_speed/full_speed)
-#define lf_full_speed   0.8
-#define lf_adjust_speed 0.4 // inner wheel on a small adjustment (50%)
-#define lf_turn_speed   0.2 // inner wheel on a hard turn (25%)
+#define lf_full_speed   1.3
+#define lf_adjust_speed 0.6 // inner wheel on a small adjustment (50%)
+#define lf_turn_speed   0.4 // inner wheel on a hard turn (25%)
 
 //threshold values
 #define line_qrd_thresh 500
