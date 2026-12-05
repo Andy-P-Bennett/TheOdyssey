@@ -16,6 +16,10 @@ void line_following_fsm(void) {
     int qrd_center = ADC1BUF13;
     int qrd_int = ADC1BUF12;
 
+    if ((WHITE(qrd_left)) && (WHITE(qrd_center)) && (WHITE(qrd_right))) {
+        drive(lf_adjust_speed, lf_adjust_speed); // go a bit forward when all sensors are white.
+    }
+
     switch (dir) {
         case (stop):
             prev_state = stop;
