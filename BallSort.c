@@ -4,7 +4,7 @@
 #include "Definitions.h"
 
 #define TIME_THRESH 100 // I haven't done the calculations for this or set the timere up yet +++unique to this function+++
-// #define steps_to_return 450 // I don't know what this should be, I wasn't able to measure it
+#define steps_to_return 450 // I don't know what this should be, I wasn't able to measure it
 int sample_white;
 volatile uint32_t wait_timer = 0;
 
@@ -69,10 +69,10 @@ int ReturnSample(int steps_taken) {
             cur_step_ret = center_robot; // change to state of turning
             if(ADC1BUF11 >= sample_qrd_thresh) {sample_white = 1;}
             else{sample_white = 0;}
-            return 0;
+            return 1;
 
         case(center_robot):
-            if (steps_taken >= 1600) {
+            if (steps_taken >= 800) {
                 cur_step_ret = stop_movement; // change to state of turning
                 return 1; // reset step counting
             }
@@ -95,7 +95,7 @@ int ReturnSample(int steps_taken) {
             return 0;
 
         case (drive_to_objective):
-            if (steps_taken >= 450) {
+            if (steps_taken >= steps_to_return) {
                 // if (sample_white) {drive(full_speed, 0);}
                 // else {drive(0, full_speed);} // left turn
                 // drive(full_speed, full_speed);
@@ -106,13 +106,19 @@ int ReturnSample(int steps_taken) {
             return 0;
 
         case (wait):
+        ////////////////////////////////////////////////////////////
+            _LATB7 = 1; // turn on laser to indicate alignment
+            ///////////////////////////////////////////////////
             while(wait_timer < 400000UL) {wait_timer++;}
             drive(full_speed, full_speed); // reverse robot
             cur_step_col = drive_to_line; // change to state of returning to the line
+            ///////////////////////////////////////////////////////
+            _LATB7 = 0; // turn off laser to indicate alignment completion
+            ////////////////////////////////////////////////////////
             return 1; // reset step counting
         
         case (drive_to_line):
-            if (ADC1BUF13 <= line_qrd_thresh) {
+            if (steps_taken >= steps_in_turn) {
                 // drive(full_speed, full_speed); // turn left, this could be adjusted so the robot roughly rotates about the center qrd
                 cur_step_ret = reorientate;
                 // return 1;
@@ -122,6 +128,6 @@ int ReturnSample(int steps_taken) {
         
         case  (reorientate):
             if (sample_white) {return return_to_line(left_align, steps_taken);}
-            else {return return_to_line(right_align, steps_taken);}
+            return return_to_line(right_align, steps_taken);
     }
 }
