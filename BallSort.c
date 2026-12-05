@@ -122,13 +122,17 @@ int ReturnSample(int steps_taken) {
             if (steps_taken >= steps_in_turn) {
                 // drive(full_speed, full_speed); // turn left, this could be adjusted so the robot roughly rotates about the center qrd
                 cur_step_ret = reorientate;
-                // return 1;
+                if (sample_white) {drive(-turn_speed, turn_speed);}
+                else {drive(turn_speed, -turn_speed);}
                 return 1;
             }
             return 0;
         
         case  (reorientate):
-            if (sample_white) {return return_to_line(left_align, steps_taken);}
-            return return_to_line(right_align, steps_taken);
+            if (steps_taken >= steps_in_turn) {
+                drive(full_speed, full_speed);
+                return 2;
+            }
+            return 0;
     }
 }
