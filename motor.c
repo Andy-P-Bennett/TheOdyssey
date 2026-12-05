@@ -72,7 +72,7 @@ enum {turn, align} cur = align; // turn: from perp to parallel to line, align: m
 int alignmentSteps = 95 * stepsize; // 7" from qrd to wheel, 3.5" dia. wheel
 int return_to_line(enum return_direction dir, int stepsTaken) {//assume qrds are on line and needs to rotate 90 and end on line
     switch(cur) {
-        case(align):
+        case(align): // drives staight until wheels are over line, then turns to have the qrds on the line
             if (stepsTaken >= alignmentSteps){
                 if (dir == right_align){drive(turn_speed, -turn_speed);}
                 else {drive(-turn_speed, turn_speed);}
@@ -82,14 +82,18 @@ int return_to_line(enum return_direction dir, int stepsTaken) {//assume qrds are
             return 0;
         
         case(turn):
+        ////////////////////////////////////////////////////////////
             _LATB7 = 1; // turn on laser to indicate alignment
+            ///////////////////////////////////////////////////
             // if (stepsTaken >= steps_in_turn) {
             if (ADC1BUF13 <= line_qrd_thresh) { // if the center qrd sees the line, we are done
                 cur = align;
+                ///////////////////////////////////////////////////////
                 _LATB7 = 0; // turn off laser to indicate alignment completion
+                ////////////////////////////////////////////////////////
                 drive(0,0);
-                volatile uint32_t wait_timer = 0;
-                while(wait_timer < 500000UL) {wait_timer++;}
+                // volatile uint32_t wait_timer = 0;
+                // while(wait_timer < 500000UL) {wait_timer++;}
                 return 2;
             }
             return 0;

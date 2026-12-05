@@ -9,16 +9,16 @@ int sample_white;
 volatile uint32_t wait_timer = 0;
 
 
-enum steps cur_step_col = stop_movement; // state of collection
+enum steps cur_step_col = init; // state of collection
 int CollectSample(int steps_taken, int time) {
     switch (cur_step_col) {
-        case (stop_movement):
+        case (init):
             drive(full_speed, full_speed); // right turn
             cur_step_col = center_robot; // move robot forward to center between return the troughs
             return 1; // reset step counting
 
-        case(center_robot):
-            if (steps_taken >= 160) {
+        case(center_robot): // center robot on the ball collect
+            if (steps_taken >= 160) { // this value needs to be increased (current value160)
                 drive(-full_speed, full_speed); // move straight
                 cur_step_col = turn_to_objective; // change to state of turning
                 return 1; // reset step counting
@@ -34,7 +34,7 @@ int CollectSample(int steps_taken, int time) {
             return 0;
 
         case (drive_to_objective):
-            if (steps_taken >= 940) { // check sharp sensor to determine distance to drop
+            if (steps_taken >= 940) { // this value is good (940)
                 drive(0, 0);
                 cur_step_col = wait;
                 return 1; // reset timer
@@ -43,16 +43,13 @@ int CollectSample(int steps_taken, int time) {
         
         case (wait):
             while(wait_timer < 400000UL) {wait_timer++;}
-            // if (time >= TIME_THRESH) {
             drive(full_speed, full_speed); // reverse robot
             cur_step_col = drive_to_line; // change to state of returning to the line
             return 1; // reset step counting
-            // }
-            return 0;
         
         case (drive_to_line):
             if (ADC1BUF13 <= line_qrd_thresh) {
-                drive(full_speed, -full_speed); // turn left, this could be adjusted so the robot roughly rotates about the center qrd
+                // drive(full_speed, full_speed); I removed this because it should continue to go straight
                 cur_step_col = reorientate;
                 return 1;
             }
@@ -102,10 +99,16 @@ int ReturnSample(int steps_taken) {
                 if (sample_white) {drive(full_speed, 0);} // right turn
                 else {drive(0, full_speed);} // left turn
                 // drive(full_speed, full_speed);
-                cur_step_ret = drive_to_line;
+                cur_step_ret = wait;
                 return 1; // reset timer
             }
             return 0;
+
+        case (wait):
+            while(wait_timer < 400000UL) {wait_timer++;}
+            drive(full_speed, full_speed); // reverse robot
+            cur_step_col = drive_to_line; // change to state of returning to the line
+            return 1; // reset step counting
         
         case (drive_to_line):
             if (ADC1BUF13 <= line_qrd_thresh) {
