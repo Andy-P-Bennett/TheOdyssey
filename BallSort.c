@@ -73,7 +73,7 @@ int ReturnSample(int steps_taken) {
             return 1;
 
         case(center_robot):
-            if (steps_taken >= 800) {
+            if (steps_taken >= 350) {
                 cur_step_ret = stop_movement; // change to state of turning
                 return 1; // reset step counting
             }
