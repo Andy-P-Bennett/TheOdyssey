@@ -34,7 +34,7 @@ int CollectSample(int steps_taken, int time) {
             return 0;
 
         case (drive_to_objective):
-            if (steps_taken >= 940) { // check sharp sensor to determine distance to drop
+            if (steps_taken >= 940) {
                 drive(0, 0);
                 cur_step_col = wait;
                 return 1; // reset timer
