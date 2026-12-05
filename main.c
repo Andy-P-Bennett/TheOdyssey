@@ -218,11 +218,11 @@ int main(void) {
     OC1CON1 = 0;
     OC1CON2 = 0;
 
-    OC1CON1bits.OCTSEL = 0b111;
-    OC1CON2bits.SYNCSEL = 0b11111;
-    OC1CON2bits.OCTRIG = 0;
-    OC1RS = 20000;
-    OC1R = 500;
+    OC1CON1bits.OCTSEL = 0b111;  //Fcy - 4,000,000
+    OC1CON2bits.SYNCSEL = 0b11111;  //OC1 module is sync source
+    OC1CON2bits.OCTRIG = 0; //synchronize per syncsel
+    OC1RS = 79999; // 20 ms period for servo, 50 Hz (4000000/50 = 80000, -1 for OCxRS)
+    OC1R = 1999; 
     
     OC1CON1bits.OCM = 0b110; // Start PWM on pin 14. Set to zero to disable.
 
