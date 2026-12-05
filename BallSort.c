@@ -121,7 +121,7 @@ int ReturnSample(int steps_taken) {
             return 0;
         
         case  (reorientate):
-            if (sample_white) {return return_to_line(right_align, steps_taken);}
-            else {return return_to_line(left_align, steps_taken);}
+            if (sample_white) {return return_to_line(left_align, steps_taken);}
+            else {return return_to_line(right_align, steps_taken);}
     }
 }

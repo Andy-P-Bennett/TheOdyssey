@@ -91,7 +91,7 @@ void fsm(void) {
                 time = 0;
             }
             else if (cs == 2) {
-                ps = line_follow; // I think this is all that is needed, maybe reset timer and steps?
+                ps = line_follow;
                 sample_recieved = 1;
             }
             break;
@@ -104,7 +104,7 @@ void fsm(void) {
                 time = 0;
             }
             else if (rs == 2) {
-                ps = line_follow; // I think this is all that is needed, maybe reset timer and steps?
+                ps = line_follow;
                 sample_deposited = 1;
             }
             break;
