@@ -112,7 +112,7 @@ int ReturnSample(int steps_taken) {
             ///////////////////////////////////////////////////
             while(wait_timer2 < 400000UL) {wait_timer2++;}
             drive(full_speed, full_speed); // reverse robot
-            cur_step_col = drive_to_line; // change to state of returning to the line
+            cur_step_ret = drive_to_line; // change to state of returning to the line
             ///////////////////////////////////////////////////////
             _LATB7 = 0; // turn off laser to indicate alignment completion
             ////////////////////////////////////////////////////////
