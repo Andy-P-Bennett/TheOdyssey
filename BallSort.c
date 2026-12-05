@@ -4,7 +4,7 @@
 #include "Definitions.h"
 
 #define TIME_THRESH 100 // I haven't done the calculations for this or set the timere up yet +++unique to this function+++
-#define steps_to_return 450 // I don't know what this should be, I wasn't able to measure it
+// #define steps_to_return 450 // I don't know what this should be, I wasn't able to measure it
 int sample_white;
 volatile uint32_t wait_timer = 0;
 
@@ -72,7 +72,7 @@ int ReturnSample(int steps_taken) {
             return 0;
 
         case(center_robot):
-            if (steps_taken >= 400) {
+            if (steps_taken >= 800) {
                 cur_step_ret = stop_movement; // change to state of turning
                 return 1; // reset step counting
             }
@@ -95,8 +95,8 @@ int ReturnSample(int steps_taken) {
             return 0;
 
         case (drive_to_objective):
-            if (steps_taken >= steps_to_return) {
-                if (sample_white) {drive(full_speed, 0);} // right turn
+            if (steps_taken >= 450) {
+                if (sample_white) {drive(full_speed, 0);}
                 else {drive(0, full_speed);} // left turn
                 // drive(full_speed, full_speed);
                 cur_step_ret = wait;
