@@ -116,7 +116,7 @@ int ReturnSample(int steps_taken) {
                 // drive(full_speed, full_speed); // turn left, this could be adjusted so the robot roughly rotates about the center qrd
                 cur_step_ret = reorientate;
                 // return 1;
-                return 2; // go back to line following
+                return 1;
             }
             return 0;
         
