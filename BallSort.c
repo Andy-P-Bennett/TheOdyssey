@@ -7,6 +7,7 @@
 #define steps_to_return 450 // I don't know what this should be, I wasn't able to measure it
 int sample_white;
 volatile uint32_t wait_timer = 0;
+volatile uint32_t wait_timer2 = 0;
 
 
 enum steps cur_step_col = init; // state of collection
@@ -109,7 +110,7 @@ int ReturnSample(int steps_taken) {
         ////////////////////////////////////////////////////////////
             _LATB7 = 1; // turn on laser to indicate alignment
             ///////////////////////////////////////////////////
-            while(wait_timer < 400000UL) {wait_timer++;}
+            while(wait_timer2 < 400000UL) {wait_timer2++;}
             drive(full_speed, full_speed); // reverse robot
             cur_step_col = drive_to_line; // change to state of returning to the line
             ///////////////////////////////////////////////////////

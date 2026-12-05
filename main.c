@@ -119,7 +119,7 @@ void fsm(void) {
                     OC1R ++; // turn servo until it points at the antenna
                     for(int i = 0; i <= 1000; i++) {}
                     }
-                _LATB7 = 1;//turn on laser
+                // _LATB7 = 1;//turn on laser
                 }
             else {line_following_fsm();}
             break;

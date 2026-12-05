@@ -31,7 +31,7 @@ void satellite_comm (void){
             OC2R ++; // turn servo until it points at the antenna
             for(int i = 0; i <= 100; i++) {}
         }
-    _LATB7 = 1;//turn on laser
+    // _LATB7 = 1;//turn on laser
     }
 }
 
