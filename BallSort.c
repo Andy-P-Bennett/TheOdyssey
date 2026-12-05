@@ -56,7 +56,7 @@ int CollectSample(int steps_taken, int time) {
             return 0;
         
         case (reorientate):
-            return return_to_line(left_align, steps_taken);
+            return return_to_line(right_align, steps_taken);
     }
 }
 

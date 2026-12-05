@@ -236,5 +236,3 @@ int main(void) {
         // line_following_fsm();
     }
 }
-
-// you can delete this line
