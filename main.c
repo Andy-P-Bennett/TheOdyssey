@@ -114,12 +114,11 @@ void fsm(void) {
             if (sharp_front >= highest_sharp_thresh) {
                 drive(0, 0);
                 // start pwm for locating satellite and checkin the top IR sensor
-                while (ir_top < sat_ir_thresh) {
-                    //int ir_top = ADC1BUF9; (already defined above)
+                while (ADC1BUF9 < sat_ir_thresh) {
                     OC1R ++; // turn servo until it points at the antenna
                     for(int i = 0; i <= 1000; i++) {}
                     }
-                // _LATB7 = 1;//turn on laser
+                _LATB7 = 1;//turn on laser
                 }
             else {line_following_fsm();}
             break;
@@ -134,6 +133,7 @@ void fsm(void) {
                 // if (stepsTaken >= steps_in_curve) {
                 if (1) {
                     if (sample_recieved && sample_deposited && canyon_navigated) { // this is the statement to check if the course is complete
+                        _LATB7 = 1; // turn on laser to indicate course completion
                         ps = satellite_comm;
                     }
                     else {
