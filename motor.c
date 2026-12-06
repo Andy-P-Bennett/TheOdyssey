@@ -82,7 +82,7 @@ int return_to_line(enum return_direction dir, int stepsTaken) {//assume qrds are
             return 0;
         
         case(begin_turn):
-            if (ADC1BUF13 >= line_qrd_thresh) {cur = end_turn;}
+            if (ADC1BUF4 >= line_qrd_thresh && ADC1BUF13 >= line_qrd_thresh && ADC1BUF14 >= line_qrd_thresh) {cur = end_turn;}
             return 0;
 
         case(end_turn):
@@ -93,7 +93,6 @@ int return_to_line(enum return_direction dir, int stepsTaken) {//assume qrds are
                 return 2;
             }
             return 0;
-        
     } 
 }
 
