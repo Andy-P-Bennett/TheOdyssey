@@ -68,7 +68,7 @@ void arcade_drive(float velocity, float turn_rate) {
               velocity + turn_rate * (IWD/2.0f));
 }
 
-enum {turn, align} cur = align; // turn: from perp to parallel to line, align: move so wheels are over line instead of the QRDs
+enum {begin_turn, end_turn, align} cur = align; // turn: from perp to parallel to line, align: move so wheels are over line instead of the QRDs
 int alignmentSteps = 95 * stepsize; // 7" from qrd to wheel, 3.5" dia. wheel
 int return_to_line(enum return_direction dir, int stepsTaken) {//assume qrds are on line and needs to rotate 90 and end on line
     switch(cur) {
@@ -76,21 +76,24 @@ int return_to_line(enum return_direction dir, int stepsTaken) {//assume qrds are
             if (stepsTaken >= alignmentSteps){
                 if (dir == right_align){drive(turn_speed, -turn_speed);}
                 else {drive(-turn_speed, turn_speed);}
-                cur = turn;
+                cur = begin_turn;
                 return 1;
             }
             return 0;
         
-        case(turn):
+        case(begin_turn):
+            if (ADC1BUF13 >= line_qrd_thresh) {cur = end_turn;}
+            return 0;
+
+        case(end_turn):
             // if (stepsTaken >= steps_in_turn) {
             if (ADC1BUF13 <= line_qrd_thresh) { // if the center qrd sees the line, we are done
                 cur = align;
                 drive(full_speed, full_speed);
-                // volatile uint32_t wait_timer = 0;
-                // while(wait_timer < 500000UL) {wait_timer++;}
                 return 2;
             }
             return 0;
+        
     } 
 }
 
