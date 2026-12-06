@@ -8,7 +8,7 @@ static enum can_states can = idle;
 static enum can_states prev_state = idle;
 #define local_right_thresh 124 // 0.4V / 3.3V = 124 / 1024, 30 cm
 #define SIDE_WALL(x) ((x) > local_right_thresh)
-#define FRONT_WALL(x) ((x) > local_right_thresh)
+#define FRONT_WALL(x) ((x) > front_sharp_thresh)
 
 int canyon_navigation_fsm(int steps) {
     int sharp_front = ADC1BUF0;
