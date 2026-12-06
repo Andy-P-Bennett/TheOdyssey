@@ -17,7 +17,7 @@ int canyon_navigation_fsm(int steps) {
     switch (can) {
         case (forward):
             prev_state = forward;
-            if (steps > 1600) {
+            if (steps > 1200) {
                 if ((FRONT_WALL(sharp_front)) && (SIDE_WALL(sharp_right))) {
                 //runs into a wall and has a wall on the right
                     can = left; //turn 90 degrees left
