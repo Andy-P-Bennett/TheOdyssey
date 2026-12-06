@@ -68,7 +68,7 @@ int ReturnSample(int steps_taken) {
         case (init):
             drive(full_speed, full_speed); // move straight to return sample
             cur_step_ret = center_robot; // change to state of turning
-            if(ADC1BUF11 >= sample_qrd_thresh) {sample_white = 1;}
+            if(ADC1BUF11 <= sample_qrd_thresh) {sample_white = 1;}
             else{sample_white = 0;}
             return 1;
 
@@ -107,15 +107,9 @@ int ReturnSample(int steps_taken) {
             return 0;
 
         case (wait):
-        ////////////////////////////////////////////////////////////
-            _LATB7 = 1; // turn on laser to indicate alignment
-            ///////////////////////////////////////////////////
             while(wait_timer2 < 400000UL) {wait_timer2++;}
             drive(full_speed, full_speed); // reverse robot
             cur_step_ret = drive_to_line; // change to state of returning to the line
-            ///////////////////////////////////////////////////////
-            _LATB7 = 0; // turn off laser to indicate alignment completion
-            ////////////////////////////////////////////////////////
             return 1; // reset step counting
         
         case (drive_to_line):
