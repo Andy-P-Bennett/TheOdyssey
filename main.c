@@ -45,7 +45,7 @@ void fsm(void) {
     int al; // align left
 
     ////////////////////////////
-    if (qrd_center <= line_qrd_thresh) {_LATB7 = 1;}
+    if (qrd_int <= line_qrd_thresh) {_LATB7 = 1;}
     else {_LATB7 = 0;}
     /////////////////////
 
