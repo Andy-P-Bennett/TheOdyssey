@@ -239,25 +239,6 @@ int main(void) {
     // wait using while loop to let circuit settle - init voltage spikes may impact sensor readings
     volatile uint32_t wait_timer = 0;
     while(wait_timer < 200000UL) {wait_timer++;}
-    // drive(full_speed, full_speed);
-    /////////////////////////////////////////////////////////
-    drive(0, 0);
-    ////////////////////////////////////////////////////////
-    while(1) {
-        // fsm();
-        int laser_up = 1;
-        while (OC1R != 700) {
-            if (laser_up) {
-                OC1R++;
-                for(int i = 0; i <= 1000; i++) {}
-                if (OC1R >= 999) {laser_up = 0;}
-            }
-            else {
-                OC1R--;
-                for(int i = 0; i <= 1000; i++) {}
-                if (OC1R <= 499) {laser_up = 1;}
-            }
-        }
-        _LATB7 = 1;//turn on laser
-    }
+    drive(full_speed, full_speed);
+    while (1) {fsm();}
 }
