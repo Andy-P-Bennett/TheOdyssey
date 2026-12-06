@@ -17,17 +17,19 @@ int canyon_navigation_fsm(int steps) {
     switch (can) {
         case (forward):
             prev_state = forward;
-            if ((FRONT_WALL(sharp_front)) && (SIDE_WALL(sharp_right))) {
-            //runs into a wall and has a wall on the right
-                can = left; //turn 90 degrees left
-                drive(-turn_speed, turn_speed); //turn left
-                return 1; //reset steps to 0
-            }
-            else if ((FRONT_WALL(sharp_front)) && (!SIDE_WALL(sharp_right))) {
-                //runs into a wall and has a wall on the left
-                can = right; //turn 90 degrees right
-                drive(turn_speed, -turn_speed); //turn right
-                return 1; //reset steps to 0;
+            if (steps > 1600) {
+                if ((FRONT_WALL(sharp_front)) && (SIDE_WALL(sharp_right))) {
+                //runs into a wall and has a wall on the right
+                    can = left; //turn 90 degrees left
+                    drive(-turn_speed, turn_speed); //turn left
+                    return 1; //reset steps to 0
+                }
+                else if ((FRONT_WALL(sharp_front)) && (!SIDE_WALL(sharp_right))) {
+                    //runs into a wall and has a wall on the left
+                    can = right; //turn 90 degrees right
+                    drive(turn_speed, -turn_speed); //turn right
+                    return 1; //reset steps to 0;
+                }
             }
         return 0; //keep counting steps until 90 degree turn is complete
 
