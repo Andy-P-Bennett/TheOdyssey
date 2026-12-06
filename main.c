@@ -26,7 +26,6 @@ int time = 0; // set up timer this is just a place holder
 volatile int sample_recieved = 0; // use these as checks for returning to transmit
 volatile int sample_deposited = 0;
 volatile int canyon_navigated = 0;
-volatile int first_intersection = 0;
 
 void fsm(void) {
     int sharp_front = ADC1BUF0; // pin 2
@@ -54,7 +53,7 @@ void fsm(void) {
                 // _LATB7 = 1; // turn on laser to indicate retrieve sample
                 ps = retrieve_sample;
             }
-            else if (qrd_int <= line_qrd_thresh && (!first_intersection || sample_deposited)) { // identify if intersection
+            else if (qrd_int <= line_qrd_thresh) { // identify if intersection
                 drive(full_speed, full_speed);
                 stepsTaken = 0;
                 // _LATB7 = 1; // turn on laser to indicate intersection
