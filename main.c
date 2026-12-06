@@ -230,12 +230,23 @@ int main(void) {
     // wait using while loop to let circuit settle - init voltage spikes may impact sensor readings
     volatile uint32_t wait_timer = 0;
     while(wait_timer < 200000UL) {wait_timer++;}
-    drive(full_speed, full_speed);
+    // drive(full_speed, full_speed);
+    /////////////////////////////////////////////////////////
+    drive(0, 0);
+    ////////////////////////////////////////////////////////
     while(1) {
         // fsm();
+        OC1R = 1999; // or whatever its lowest value is supposed to be
+        int laser_up = 1;
         while (ADC1BUF9 > sat_ir_thresh) {
-            OC1R ++; // turn servo until it points at the antenna
-            for(int i = 0; i <= 1000; i++) {}
+            if (laser_up) {
+                OC1R++;
+                if (OC1R >= 7999) {laser_up = 0;}
+            }
+            else {
+                OC1R--;
+                if (OC1R <= 1999) {laser_up = 1;}
+            }
         }
         _LATB7 = 1;//turn on laser
     }
