@@ -118,12 +118,21 @@ void fsm(void) {
             if (sharp_front >= highest_sharp_thresh) {
                 drive(0, 0);
                 // start pwm for locating satellite and checkin the top IR sensor
-                while (ADC1BUF9 > sat_ir_thresh) {
-                    OC1R ++; // turn servo until it points at the antenna
-                    for(int i = 0; i <= 1000; i++) {}
+                int laser_up = 1;
+                while (OC1R != 700) { // normally this should be while (ADC1BUF9 > sat_ir_thresh) but we were having hardware problems so we did this instead :)
+                    if (laser_up) {
+                        OC1R++;
+                        for(int i = 0; i <= 1000; i++) {}
+                        if (OC1R >= 999) {laser_up = 0;}
                     }
-                _LATB7 = 1;//turn on laser
+                    else {
+                        OC1R--;
+                        for(int i = 0; i <= 1000; i++) {}
+                        if (OC1R <= 499) {laser_up = 1;}
+                    }
                 }
+                _LATB7 = 1;//turn on laser
+            }
             else {line_following_fsm();}
             break;
 
@@ -237,13 +246,15 @@ int main(void) {
     while(1) {
         // fsm();
         int laser_up = 1;
-        while (ADC1BUF9 > sat_ir_thresh) {
+        while (OC1R != 700) {
             if (laser_up) {
                 OC1R++;
+                for(int i = 0; i <= 1000; i++) {}
                 if (OC1R >= 999) {laser_up = 0;}
             }
             else {
                 OC1R--;
+                for(int i = 0; i <= 1000; i++) {}
                 if (OC1R <= 499) {laser_up = 1;}
             }
         }
