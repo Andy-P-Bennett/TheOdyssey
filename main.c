@@ -44,33 +44,22 @@ void fsm(void) {
     int ar; // align right
     int al; // align left
 
-    ////////////////////////////
-    if (qrd_int <= line_qrd_thresh) {_LATB7 = 1;}
-    else {_LATB7 = 0;}
-    /////////////////////
-
     switch(ps) {
-        // _LATB7 = 0;
         // Adam 11/24
         case(line_follow):
-            // _LATB7 = 1;
             if (ir_right < ir_thresh && !sample_recieved) { // identify if sample is ready to be recieved
-                // _LATB7 = 1; // turn on laser to indicate retrieve sample
                 ps = retrieve_sample;
             }
             else if (qrd_int <= line_qrd_thresh) { // identify if intersection
                 drive(full_speed, full_speed);
                 stepsTaken = 0;
-                // _LATB7 = 1; // turn on laser to indicate intersection
                 ps = intersection;
             }
             else if (sharp_right >= return_sharp_thresh && sample_recieved && !sample_deposited) { // sensed an object close enough to be the ball bins
                 ps = return_sample;
-                // _LATB7 = 1; // turn on laser to indicate return sample
             }
             if (sharp_right >= return_sharp_thresh && (BLACK(qrd_right) && BLACK(qrd_left) && BLACK(qrd_center)) && !canyon_navigated) { // no more line, have not yet done canyon
                 ps = canyon_navigation;
-                // _LATB7 = 1; // turn on laser to indicate canyon navigation
             }
             else {line_following_fsm();}
             break;
