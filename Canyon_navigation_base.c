@@ -38,7 +38,7 @@ int canyon_navigation_fsm(int steps) {
             if (steps > steps_in_turn) {
             //90 degree left turn
                 can = forward; //complete turn and continue forward
-                drive(full_speed, full_speed);
+                drive(lf_full_speed, lf_full_speed);
                 return 1; //reset steps to 0
             }
         return 0; //keep counting steps until 90 degree turn is complete
@@ -48,7 +48,7 @@ int canyon_navigation_fsm(int steps) {
             if (steps > steps_in_turn) {
             //90 degree right turn
                 can = forward; //complete turn and continue forward
-                drive(full_speed, full_speed);
+                drive(lf_full_speed, lf_full_speed);
                 return 1; //reset steps to 0
             }
         return 0; //keep counting steps until 90 degree turn is complete
@@ -56,7 +56,7 @@ int canyon_navigation_fsm(int steps) {
         case (idle):
             prev_state = idle;
             can = forward; //complete turn and continue forward
-            drive(full_speed, full_speed);
+            drive(lf_full_speed, lf_full_speed);
             return 1; //reset steps to 0
         }
         return 0; //keep counting steps until 90 degree turn is complete

@@ -4,7 +4,7 @@
 #define steps_in_turn 445 // this is for a pivot turn
 #define steps_in_curve  445 // this is for a wide turn
 #define turn_speed 1.2
-#define full_speed 2.0
+#define full_speed 1.5
 
 // line following speeds (values from the working milestone, kept separate from turn_speed/full_speed)
 #define lf_full_speed   2.0
