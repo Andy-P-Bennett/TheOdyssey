@@ -118,7 +118,7 @@ void fsm(void) {
             if (sharp_front >= highest_sharp_thresh) {
                 drive(0, 0);
                 // start pwm for locating satellite and checkin the top IR sensor
-                while (ADC1BUF9 < sat_ir_thresh) {
+                while (ir_top < sat_ir_thresh) {
                     OC1R ++; // turn servo until it points at the antenna
                     for(int i = 0; i <= 1000; i++) {}
                     }
