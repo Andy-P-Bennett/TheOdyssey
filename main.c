@@ -203,9 +203,7 @@ int main(void) {
     OC2CON1 = 0;
     OC2CON2 = 0;
     
-    OC2CON1bits.OCTSEL = 0b000; //select timer 3 for right stepper pwm
-    T3CONbits.TCKPS = 0b10; //prescaler 64:1 
-    T3CONbits.TON = 1; //turn on timer 3
+    OC2CON1bits.OCTSEL = 0b000; //select timer 2 for right stepper pwm
     OC2CON2bits.SYNCSEL = 0b11111;
     OC2CON2bits.OCTRIG = 0;
     
@@ -219,6 +217,8 @@ int main(void) {
     OC1CON2 = 0;
 
     OC1CON1bits.OCTSEL = 0b111;  //Fcy - 4,000,000
+    T3CONbits.TCKPS = 0b10; //prescaler 64:1 
+    T3CONbits.TON = 1; //turn on timer 3
     OC1CON2bits.SYNCSEL = 0b11111;  //OC1 module is sync source
     OC1CON2bits.OCTRIG = 0; //synchronize per syncsel
     OC1RS = 79999; // 20 ms period for servo, 50 Hz (4000000/50 = 80000, -1 for OCxRS)
