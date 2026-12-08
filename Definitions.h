@@ -26,3 +26,4 @@
 // canyon walls are 58 cm apart
 // Sample return is 20 cm from center line
 // bot is 16 cm wide
+// right sharp reads .55 V when centered in canyon

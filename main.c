@@ -19,7 +19,7 @@ void __attribute__((interrupt, no_auto_psv)) _OC3Interrupt(void) {
     stepsTaken++;
 }
 
-enum primary_state {line_follow, canyon_navigation, retrieve_sample, return_sample, satellite_comm, intersection, align_right, align_left};
+enum primary_state {line_follow, canyon_navigation, canyon_align, retrieve_sample, return_sample, satellite_comm, intersection, align_right, align_left};
 enum primary_state ps = line_follow;
 
 int time = 0; // set up timer this is just a place holder
@@ -59,12 +59,22 @@ void fsm(void) {
                 ps = return_sample;
             }
             else if (sharp_right <= return_sharp_thresh && sharp_right >= right_sharp_thresh && (BLACK(qrd_right) && BLACK(qrd_left) && BLACK(qrd_center)) && !canyon_navigated) { // no more line, have not yet done canyon
-                ps = canyon_navigation;
+                stepsTaken = 0;
+                ps = canyon_align; // this step runs prior to canyon nav to get the robot aligned
             }
             else {line_following_fsm();}
             break;
         
-        // Adam 11/24
+        case (canyon_align):
+            if (sharp_front >= 102 || sharp_right <= 102) {
+                ps = canyon_navigation;
+                stepsTaken = 0;
+                drive(lf_full_speed, lf_full_speed);
+            }
+            else if (straighten_in_canyon) {stepsTaken = 0;}
+            break;
+
+
         case (canyon_navigation): // switch to line following if any track qrd senses the white line, voltage goes low
             if (qrd_left <= line_qrd_thresh || qrd_right <= line_qrd_thresh || qrd_center <= line_qrd_thresh || qrd_int <= line_qrd_thresh) {
                 if (sharp_right >= right_sharp_thresh) {ps = align_left;} // turn left if wall on right

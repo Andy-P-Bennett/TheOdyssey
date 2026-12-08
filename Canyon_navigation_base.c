@@ -61,3 +61,37 @@ int canyon_navigation_fsm(int steps) {
         }
         return 0; //keep counting steps until 90 degree turn is complete
 }
+
+volatile signed int d1;
+volatile signed int d2 = 0;
+enum {detect, correct} straightening_state = detect;
+
+int straighten_in_canyon(steps_taken) { // returns 1 to reset step counter
+    if (!d2) {d2 = ADC1BUF1;}
+    switch (straightening_state) {
+        case(detect):
+            if (steps_taken >= 200) {// place holder value
+                d1 = d2;
+                d2 = ADC1BUF1;
+                if (d1 - d2 >= 30) { // heading toward left wall
+                // 21 cm is ideal distance (.55v -> 171). 18 cm is .75v -> 233
+                    drive(lf_full_speed, lf_adjust_speed);
+                    straightening_state = correct;
+                }
+                else if (d2 - d1 >= 30) { // heading toward right wall
+                    drive(lf_adjust_speed, lf_full_speed);
+                    straightening_state = correct;
+                }
+                return 1;
+            }
+            return 0;
+
+        case(correct):
+            if (steps_taken >= 100) {
+                drive(lf_full_speed, lf_full_speed);
+                straightening_state = detect;
+                return 1;
+            }
+            return 0;
+    }
+}
