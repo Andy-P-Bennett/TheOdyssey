@@ -55,10 +55,10 @@ void fsm(void) {
                 stepsTaken = 0;
                 ps = intersection;
             }
-            else if (sharp_right >= return_sharp_thresh && sample_recieved && !sample_deposited) { // sensed an object close enough to be the ball bins
+            else if (sharp_right >= return_sharp_thresh && sample_recieved && !sample_deposited && (WHITE(qrd_right) || WHITE(qrd_left) || WHITE(qrd_center))) { // sensed an object close enough to be the ball bins
                 ps = return_sample;
             }
-            else if (sharp_right >= return_sharp_thresh && (BLACK(qrd_right) && BLACK(qrd_left) && BLACK(qrd_center)) && !canyon_navigated) { // no more line, have not yet done canyon
+            else if (sharp_right <= return_sharp_thresh && sharp_right >= right_sharp_thresh && (BLACK(qrd_right) && BLACK(qrd_left) && BLACK(qrd_center)) && !canyon_navigated) { // no more line, have not yet done canyon
                 ps = canyon_navigation;
             }
             else {line_following_fsm();}
@@ -108,7 +108,7 @@ void fsm(void) {
                 drive(0, 0);
                 // start pwm for locating satellite and checkin the top IR sensor
                 int laser_up = 1;
-                while (OC1R != 900) { // normally this should be while (ADC1BUF9 > sat_ir_thresh) but we were having hardware problems so we did this instead :)
+                while (ADC1BUF9 <= sat_ir_thresh) { // normally this should be while (ADC1BUF9 > sat_ir_thresh) but we were having hardware problems so we did this instead :)
                     if (laser_up) {
                         OC1R++;
                         for(int i = 0; i <= 1000; i++) {}
