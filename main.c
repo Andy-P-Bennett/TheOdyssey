@@ -36,7 +36,7 @@ void fsm(void) {
     int qrd_int = ADC1BUF12; // pin 15
     // int qrd_sample = ADC1BUF11; // pin 16
     int ir_right = ADC1BUF10; // pin 17
-    int ir_top = ADC1BUF9; // pin 18
+    // int ir_top = ADC1BUF9; // pin 18
 
     int cs; // collect sample
     int rs; // return sample
@@ -68,10 +68,10 @@ void fsm(void) {
         case (canyon_align):
             if (sharp_front >= 102 || sharp_right <= 102) {
                 ps = canyon_navigation;
-                stepsTaken = 0;
+                stepsTaken = 1000; // this prevents the robot running into the wall and still permits us to have the higher step count in the canyon navigation fsm
                 drive(lf_full_speed, lf_full_speed);
             }
-            else if (straighten_in_canyon) {stepsTaken = 0;}
+            else if (straighten_in_canyon(stepsTaken)) {stepsTaken = 0;}
             break;
 
 

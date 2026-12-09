@@ -6,7 +6,7 @@
 
 static enum can_states can = idle;
 static enum can_states prev_state = idle;
-#define local_right_thresh 124 // 0.4V / 3.3V = 124 / 1024, 30 cm
+#define local_right_thresh 116 // 0.375V / 3.3V = 116 / 1024, (previously 124) 30 cm (not sure the actual distance, we should test this)
 #define SIDE_WALL(x) ((x) > local_right_thresh)
 #define FRONT_WALL(x) ((x) > front_sharp_thresh)
 
@@ -66,28 +66,39 @@ volatile signed int d1;
 volatile signed int d2 = 0;
 enum {detect, correct} straightening_state = detect;
 
-int straighten_in_canyon(steps_taken) { // returns 1 to reset step counter
+int straighten_in_canyon(int steps_taken) { // returns 1 to reset step counter
     if (!d2) {d2 = ADC1BUF1;}
     switch (straightening_state) {
         case(detect):
-            if (steps_taken >= 200) {// place holder value
+            if (steps_taken >= 100) {// 100 steps is 1/8 rotation so roughly 1.375 in or 3.5  cm
                 d1 = d2;
                 d2 = ADC1BUF1;
-                if (d1 - d2 >= 30) { // heading toward left wall
-                // 21 cm is ideal distance (.55v -> 171). 18 cm is .75v -> 233
+                // .55 V (171) @ 21 cm (center of canyon) -- this is a value Andy and Adam measured --
+                // distances can be between 0 and 38 cm
+                // vary sharp jump at about 5 - 20 cm (non-linear)
+                // very flat about 20+ cm (linear)
+                // most likely to be about 11 - 31 cm
+                // 31 is about a .1 change in voltage
+                // this will be more sensative to approaching the right wall than leaving it unless we make a non-linear if statement
+                // These lower values (10 and 3) work pretty well across the 100 steps
+                if ((d1 - d2 >= 10) || (d2 <= 175 && d1 - d2 >= 3)) { // heading toward left wall
+                    // first case is for when the robot is close to the wall and the second is for when it is further
                     drive(lf_full_speed, lf_adjust_speed);
                     straightening_state = correct;
                 }
-                else if (d2 - d1 >= 30) { // heading toward right wall
+                else if (d2 - d1 >= 10) { // heading toward right wall
+                    // I think it would be adventageuos to not correct until it is reasonably close to the wall so the robot is more centered
                     drive(lf_adjust_speed, lf_full_speed);
                     straightening_state = correct;
+                    d1 = 0; // reset these variables for next round
+                    d2 = 0;
                 }
                 return 1;
             }
             return 0;
 
         case(correct):
-            if (steps_taken >= 100) {
+            if (steps_taken >= 25) {
                 drive(lf_full_speed, lf_full_speed);
                 straightening_state = detect;
                 return 1;
