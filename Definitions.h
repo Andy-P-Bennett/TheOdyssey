@@ -9,7 +9,7 @@
 // line following speeds (values from the working milestone, kept separate from turn_speed/full_speed)
 #define lf_full_speed   2.0
 #define lf_adjust_speed 1.0 // inner wheel on a small adjustment (50%)
-#define lf_turn_speed   0.5 // inner wheel on a hard turn (25%)
+#define lf_turn_speed   0.6 // inner wheel on a hard turn (30%)
 
 //threshold values
 #define line_qrd_thresh 500

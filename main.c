@@ -19,13 +19,28 @@ void __attribute__((interrupt, no_auto_psv)) _OC3Interrupt(void) {
     stepsTaken++;
 }
 
-enum primary_state {line_follow, canyon_navigation, canyon_align, retrieve_sample, return_sample, satellite_comm, intersection, align_right, align_left};
-enum primary_state ps = line_follow;
+enum primary_state {line_follow, canyon_navigation, canyon_align, retrieve_sample, return_sample, satellite_comm, intersection, align_right, align_left, check_for_wall};
+enum primary_state ps = satellite_comm; 
 
 int time = 0; // set up timer this is just a place holder
 volatile int sample_recieved = 0; // use these as checks for returning to transmit
 volatile int sample_deposited = 0;
 volatile int canyon_navigated = 0;
+
+// Returns 1 once `condition` has been true for `needed` ADC scans in a row.
+int debounce(unsigned char *count, int condition, int new_scan, unsigned char needed) {
+    if (new_scan) {
+        if (condition) { if (*count < 255) (*count)++; }
+        else *count = 0;
+    }
+    return (*count >= needed);
+}
+
+#define CANYON_EXIT_SCANS 10
+static unsigned char canyon_exit_count = 0;
+
+#define LF_INT_SCANS 7
+static unsigned char lf_int_count = 0;
 
 void fsm(void) {
     int sharp_front = ADC1BUF0; // pin 2
@@ -38,31 +53,58 @@ void fsm(void) {
     int ir_right = ADC1BUF10; // pin 17
     // int ir_top = ADC1BUF9; // pin 18
 
+    int new_scan = _AD1IF;
+    if (new_scan) { _AD1IF = 0; }
+
+    int any_white = (qrd_left <= line_qrd_thresh) || (qrd_right <= line_qrd_thresh) ||
+                (qrd_center <= line_qrd_thresh) || (qrd_int <= line_qrd_thresh);
+
+    int two_white = ((qrd_left <= line_qrd_thresh) && (qrd_right <= line_qrd_thresh)) ||
+                ((qrd_left <= line_qrd_thresh) && (qrd_center <= line_qrd_thresh)) ||
+                ((qrd_right <= line_qrd_thresh) && (qrd_center <= line_qrd_thresh));
+
+    int intersect = (qrd_int <= line_qrd_thresh);
+
     int cs; // collect sample
     int rs; // return sample
     int inter; // intersection
     int ar; // align right
     int al; // align left
 
+    _LATB7 = 0; // turn off laser
     switch(ps) {
         // Adam 11/24
         case(line_follow):
+
             if (ir_right < ir_thresh && !sample_recieved) { // identify if sample is ready to be recieved
                 ps = retrieve_sample;
             }
-            else if (qrd_int <= line_qrd_thresh) { // identify if intersection
+            else if (debounce(&lf_int_count, intersect, new_scan, LF_INT_SCANS)) { // identify if intersection
+                // _LATB7 = 1; 
+                lf_int_count = 0;
                 drive(full_speed, full_speed);
                 stepsTaken = 0;
                 ps = intersection;
             }
-            else if (sharp_right >= return_sharp_thresh && sample_recieved && !sample_deposited && (WHITE(qrd_right) || WHITE(qrd_left) || WHITE(qrd_center))) { // sensed an object close enough to be the ball bins
+            else if (sample_recieved && !sample_deposited && !canyon_navigated && (sharp_right >= return_sharp_thresh)) { // we do have sample, check what kind of wall it is (close canyon or ball bin)
+                ps = check_for_wall;
+                drive (0.8, 0.8);
+                stepsTaken = 0;
+                while (stepsTaken < 800) {}
+                drive (0.8, -0.8);
+                stepsTaken = 0;
+            }
+
+            else if (sharp_right >= return_sharp_thresh && sample_recieved && !sample_deposited && (WHITE(qrd_right) || WHITE(qrd_left) || WHITE(qrd_center))) { // sensed an object close enough to be the ball bins 
                 ps = return_sample;
             }
             else if (sharp_right <= return_sharp_thresh && sharp_right >= right_sharp_thresh && (BLACK(qrd_right) && BLACK(qrd_left) && BLACK(qrd_center)) && !canyon_navigated) { // no more line, have not yet done canyon
                 stepsTaken = 0;
                 ps = canyon_align; // this step runs prior to canyon nav to get the robot aligned
             }
-            else {line_following_fsm();}
+            else {
+                _LATB7 = 1; // turn on laser
+                line_following_fsm();}
             break;
         
         case (canyon_align):
@@ -76,7 +118,8 @@ void fsm(void) {
 
 
         case (canyon_navigation): // switch to line following if any track qrd senses the white line, voltage goes low
-            if (qrd_left <= line_qrd_thresh || qrd_right <= line_qrd_thresh || qrd_center <= line_qrd_thresh || qrd_int <= line_qrd_thresh) {
+            if (debounce(&canyon_exit_count, two_white, new_scan, CANYON_EXIT_SCANS)) {
+                // _LATB7 = 1; // turn on laser when leaving canyon
                 if (sharp_right >= right_sharp_thresh) {ps = align_left;} // turn left if wall on right
                 else {ps = align_right;} // turn right if no wall on right
                 stepsTaken = 0;
@@ -173,6 +216,20 @@ void fsm(void) {
                 ps = line_follow;
             }
             break;
+
+        case(check_for_wall):
+            if (stepsTaken >= steps_in_turn) {
+                if (sharp_front >= front_sharp_thresh) {ps = canyon_align;}
+                else {ps = return_sample;}
+                drive(-0.8, 0.8);
+                stepsTaken = 0;
+                while (stepsTaken < steps_in_turn) {}
+                drive (-0.8, -0.8);
+                stepsTaken = 0;
+                while (stepsTaken < 800) {}
+                drive (full_speed, full_speed);
+            }
+            break;
     }
 }
 
@@ -238,6 +295,9 @@ int main(void) {
     // wait using while loop to let circuit settle - init voltage spikes may impact sensor readings
     volatile uint32_t wait_timer = 0;
     while(wait_timer < 200000UL) {wait_timer++;}
-    drive(full_speed, full_speed);
+    // drive(full_speed, full_speed);
+    drive(0,0);
+    // _LATB7 = 1; // turn on laser
     while (1) {fsm();}
+    // while (1) {line_following_fsm();}
 }

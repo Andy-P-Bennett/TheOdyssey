@@ -57,7 +57,7 @@ int canyon_navigation_fsm(int steps) {
             prev_state = idle;
             can = forward; //complete turn and continue forward
             drive(lf_full_speed, lf_full_speed);
-            return 1; //reset steps to 0
+            return 0; 
         }
         return 0; //keep counting steps until 90 degree turn is complete
 }
@@ -81,7 +81,7 @@ int straighten_in_canyon(int steps_taken) { // returns 1 to reset step counter
                 // 31 is about a .1 change in voltage
                 // this will be more sensative to approaching the right wall than leaving it unless we make a non-linear if statement
                 // These lower values (10 and 3) work pretty well across the 100 steps
-                if ((d1 - d2 >= 10) || (d2 <= 175 && d1 - d2 >= 3)) { // heading toward left wall
+                if (d1 - d2 >= 5) { // heading toward left wall
                     // first case is for when the robot is close to the wall and the second is for when it is further
                     drive(lf_full_speed, lf_adjust_speed);
                     straightening_state = correct;
