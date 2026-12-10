@@ -10,6 +10,9 @@ static enum m1_states prev_state = stop;
 #define BLACK(x) ((x) > line_qrd_thresh)
 #define WHITE(x) ((x) < line_qrd_thresh)
 
+void reset_line_following_fsm(void) {
+    dir = stop;}
+
 void line_following_fsm(void) {
     int qrd_left = ADC1BUF14;
     int qrd_right = ADC1BUF4;
@@ -23,7 +26,7 @@ void line_following_fsm(void) {
     switch (dir) {
         case (stop):
             prev_state = stop;
-            if ((BLACK(qrd_int)) && (BLACK(qrd_left)) && (WHITE(qrd_center)) &&  (BLACK(qrd_right))) {
+            if ((BLACK(qrd_left)) && (WHITE(qrd_center)) &&  (BLACK(qrd_right))) {
             //Int, Left, Right are black, and Center is white    
                 dir = straight; // switch to drive straight
                 //code to drive_straight

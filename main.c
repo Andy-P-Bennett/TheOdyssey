@@ -21,8 +21,6 @@ void __attribute__((interrupt, no_auto_psv)) _OC3Interrupt(void) {
 
 enum primary_state {line_follow, canyon_navigation, canyon_align, retrieve_sample, return_sample, satellite_comm, intersection, align_right, align_left, check_for_wall};
 enum primary_state ps = line_follow;
-// enum satelite_upload {first, final};
-// enum satelite_upload satellite_state = first;
 
 int time = 0; // set up timer this is just a place holder
 volatile int sample_recieved = 0; // use these as checks for returning to transmit
@@ -47,6 +45,8 @@ static unsigned char canyon_exit_count = 0;
 #define LF_INT_SCANS 7
 static unsigned char lf_int_count = 0;
 
+volatile int white_ball = 0;
+
 void fsm(void) {
     int sharp_front = ADC1BUF0; // pin 2
     int sharp_right = ADC1BUF1; // pin 3
@@ -54,7 +54,7 @@ void fsm(void) {
     int qrd_center = ADC1BUF13; // pin 7
     int qrd_left = ADC1BUF14; // pin 8
     int qrd_int = ADC1BUF12; // pin 15
-    // int qrd_sample = ADC1BUF11; // pin 16
+    int qrd_sample = ADC1BUF11; // pin 16
     int ir_right = ADC1BUF10; // pin 17
     int ir_top = ADC1BUF9; // pin 18
 
@@ -75,6 +75,10 @@ void fsm(void) {
     int inter; // intersection
     int ar; // align right
     int al; // align left
+
+    if (sample_recieved && WHITE(qrd_sample)) {
+        white_ball++;
+    }
 
     switch(ps) {
         // Adam 11/24
@@ -105,6 +109,7 @@ void fsm(void) {
             else if (sharp_right <= return_sharp_thresh && sharp_right >= right_sharp_thresh && (BLACK(qrd_right) && BLACK(qrd_left) && BLACK(qrd_center)) && !canyon_navigated) { // no more line, have not yet done canyon
                 stepsTaken = 0;
                 ps = canyon_align; // this step runs prior to canyon nav to get the robot aligned
+                drive(lf_full_speed, lf_full_speed);
             }
             else {
                 line_following_fsm();}
@@ -140,6 +145,7 @@ void fsm(void) {
                 time = 0;
             }
             else if (cs == 2) {
+                reset_line_following_fsm();
                 ps = line_follow;
                 sample_recieved = 1;
             }
@@ -147,12 +153,13 @@ void fsm(void) {
 
         // Adam 11/24
         case(return_sample):
-            rs = ReturnSample(stepsTaken);
+            rs = ReturnSample(stepsTaken, white_ball);
             if (rs == 1) {
                 stepsTaken = 0;
                 time = 0;
             }
             else if (rs == 2) {
+                reset_line_following_fsm();
                 ps = line_follow;
                 sample_deposited = 1;
             }
@@ -176,10 +183,12 @@ void fsm(void) {
                     target_acquired = 1;
                 }
             }
-            else {
-                // line_following_fsm();
+            else if (sharp_front <150 && !target_acquired){
+                reset_line_following_fsm();
+                line_following_fsm();
                 // drive(full_speed, full_speed);}
             }
+            else {}
             break;
 
         // Adam 11/24
@@ -194,6 +203,7 @@ void fsm(void) {
                     drive(full_speed, full_speed);
                 }
                 else {
+                    reset_line_following_fsm();
                     ps = line_follow;
                     drive(full_speed, full_speed);
                 }
@@ -207,6 +217,7 @@ void fsm(void) {
                 stepsTaken = 0;
             }
             else if (ar == 2) {
+                reset_line_following_fsm();
                 ps = line_follow;
             }
             break;
@@ -218,6 +229,7 @@ void fsm(void) {
                 stepsTaken = 0;
             }
             else if (al == 2) {
+                reset_line_following_fsm();
                 ps = line_follow;
             }
             break;

@@ -64,12 +64,14 @@ int CollectSample(int steps_taken, int time) {
 
 // Adam 11/24
 enum steps cur_step_ret = init; // state of sample return
-int ReturnSample(int steps_taken) {
+int ReturnSample(int steps_taken, int white_balls) {
     switch (cur_step_ret) {
         case (init):
             drive(ball_sort_speed, ball_sort_speed); // move straight to return sample
             cur_step_ret = center_robot; // change to state of turning
-            if(ADC1BUF11 <= sample_qrd_thresh) {sample_white = 1;}
+            // if(ADC1BUF11 <= sample_qrd_thresh) {sample_white = 1;}
+            // else{sample_white = 0;}
+            if(white_balls > 10) {sample_white = 1;}
             else{sample_white = 0;}
             return 1;
 
