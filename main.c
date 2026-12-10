@@ -20,12 +20,17 @@ void __attribute__((interrupt, no_auto_psv)) _OC3Interrupt(void) {
 }
 
 enum primary_state {line_follow, canyon_navigation, canyon_align, retrieve_sample, return_sample, satellite_comm, intersection, align_right, align_left, check_for_wall};
-enum primary_state ps = satellite_comm; 
+enum primary_state ps = line_follow;
+// enum satelite_upload {first, final};
+// enum satelite_upload satellite_state = first;
 
 int time = 0; // set up timer this is just a place holder
 volatile int sample_recieved = 0; // use these as checks for returning to transmit
 volatile int sample_deposited = 0;
 volatile int canyon_navigated = 0;
+volatile int highest_ir_read = 0;
+volatile int highest_ir_pwm = 499;
+volatile int target_acquired = 0;
 
 // Returns 1 once `condition` has been true for `needed` ADC scans in a row.
 int debounce(unsigned char *count, int condition, int new_scan, unsigned char needed) {
@@ -51,7 +56,7 @@ void fsm(void) {
     int qrd_int = ADC1BUF12; // pin 15
     // int qrd_sample = ADC1BUF11; // pin 16
     int ir_right = ADC1BUF10; // pin 17
-    // int ir_top = ADC1BUF9; // pin 18
+    int ir_top = ADC1BUF9; // pin 18
 
     int new_scan = _AD1IF;
     if (new_scan) { _AD1IF = 0; }
@@ -71,7 +76,6 @@ void fsm(void) {
     int ar; // align right
     int al; // align left
 
-    _LATB7 = 0; // turn off laser
     switch(ps) {
         // Adam 11/24
         case(line_follow):
@@ -103,7 +107,6 @@ void fsm(void) {
                 ps = canyon_align; // this step runs prior to canyon nav to get the robot aligned
             }
             else {
-                _LATB7 = 1; // turn on laser
                 line_following_fsm();}
             break;
         
@@ -157,25 +160,26 @@ void fsm(void) {
 
         // Adam 11/24
         case(satellite_comm):
-            if (sharp_front >= highest_sharp_thresh) {
+            if (sharp_front >= 150 && !target_acquired) {
                 drive(0, 0);
-                // start pwm for locating satellite and checkin the top IR sensor
-                int laser_up = 1;
-                while (ADC1BUF9 <= sat_ir_thresh) { // normally this should be while (ADC1BUF9 > sat_ir_thresh) but we were having hardware problems so we did this instead :)
-                    if (laser_up) {
-                        OC1R++;
-                        for(int i = 0; i <= 1000; i++) {}
-                        if (OC1R >= 999) {laser_up = 0;}
-                    }
-                    else {
-                        OC1R--;
-                        for(int i = 0; i <= 1000; i++) {}
-                        if (OC1R <= 499) {laser_up = 1;}
-                    }
+                if (ir_top > highest_ir_read) {
+                    highest_ir_read = ir_top;
+                    highest_ir_pwm = OC1R;
                 }
-                _LATB7 = 1;//turn on laser
+                if (OC1R < 999) {
+                    OC1R++;
+                    for(int i = 0; i <= 1000; i++) {} 
+                }
+                else {
+                    OC1R = highest_ir_pwm;
+                    _LATB7 = 1;
+                    target_acquired = 1;
+                }
             }
-            else {line_following_fsm();}
+            else {
+                // line_following_fsm();
+                // drive(full_speed, full_speed);}
+            }
             break;
 
         // Adam 11/24
@@ -187,6 +191,7 @@ void fsm(void) {
             else if (inter == 2) {
                 if (sample_recieved && sample_deposited && canyon_navigated) { // this is the statement to check if the course is complete
                     ps = satellite_comm;
+                    drive(full_speed, full_speed);
                 }
                 else {
                     ps = line_follow;
@@ -295,8 +300,7 @@ int main(void) {
     // wait using while loop to let circuit settle - init voltage spikes may impact sensor readings
     volatile uint32_t wait_timer = 0;
     while(wait_timer < 200000UL) {wait_timer++;}
-    // drive(full_speed, full_speed);
-    drive(0,0);
+    drive(full_speed, full_speed);
     // _LATB7 = 1; // turn on laser
     while (1) {fsm();}
     // while (1) {line_following_fsm();}

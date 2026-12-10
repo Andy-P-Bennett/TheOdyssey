@@ -19,7 +19,7 @@
 #define right_sharp_thresh 170 // 0.6V / 3.3V = 186 / 1024, 22 cm
 #define return_sharp_thresh 326 // 3.3 * (326 / 1024) = 1.05V, 12 cm
 #define ir_thresh 60 // 0.2V / 3.3V = 60 / 1024, for ball collection
-#define sat_ir_thresh 12 //.04V/ 3.3V = 12 / 1024
+#define sat_ir_thresh 120 //.04V/ 3.3V = 12 / 1024
 #define highest_sharp_thresh 807 // 2.6V / 3.3V = 807 / 1024, 4 cm
 
 
