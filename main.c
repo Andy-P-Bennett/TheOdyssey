@@ -47,6 +47,10 @@ static unsigned char lf_int_count = 0;
 
 volatile int white_ball = 0;
 
+#define SAT_STOP_SCANS 5
+static unsigned char sat_stop_count = 0;
+static int sat_stopped = 0;
+
 void fsm(void) {
     int sharp_front = ADC1BUF0; // pin 2
     int sharp_right = ADC1BUF1; // pin 3
@@ -167,15 +171,23 @@ void fsm(void) {
 
         // Adam 11/24
         case(satellite_comm):
-            if (sharp_front >= 150 && !target_acquired) {
-                drive(0, 0);
+            if (!sat_stopped) {
+                if (debounce(&sat_stop_count, sharp_front >= 150, new_scan, SAT_STOP_SCANS)) {
+                    drive(0, 0);          // called once
+                    sat_stopped = 1;
+                }
+                else {
+                    line_following_fsm();
+                }
+            }
+            else if (!target_acquired) {
                 if (ir_top > highest_ir_read) {
                     highest_ir_read = ir_top;
                     highest_ir_pwm = OC1R;
                 }
                 if (OC1R < 999) {
                     OC1R++;
-                    for(int i = 0; i <= 1000; i++) {} 
+                    for (int i = 0; i <= 1000; i++) {}
                 }
                 else {
                     OC1R = highest_ir_pwm;
@@ -183,12 +195,6 @@ void fsm(void) {
                     target_acquired = 1;
                 }
             }
-            else if (sharp_front <150 && !target_acquired){
-                reset_line_following_fsm();
-                line_following_fsm();
-                // drive(full_speed, full_speed);}
-            }
-            else {}
             break;
 
         // Adam 11/24
@@ -200,6 +206,7 @@ void fsm(void) {
             else if (inter == 2) {
                 if (sample_recieved && sample_deposited && canyon_navigated) { // this is the statement to check if the course is complete
                     ps = satellite_comm;
+                    reset_line_following_fsm();
                     drive(full_speed, full_speed);
                 }
                 else {
