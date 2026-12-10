@@ -20,7 +20,7 @@ int CollectSample(int steps_taken, int time) {
             return 1; // reset step counting
 
         case(center_robot): // center robot on the ball collect
-            if (steps_taken >= 310) { // this value needs to be increased (current value160)
+            if (steps_taken >= 350) { // was 310
                 drive(-ball_sort_speed, ball_sort_speed); // move straight
                 cur_step_col = turn_to_objective; // change to state of turning
                 return 1; // reset step counting
